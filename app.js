@@ -7,6 +7,19 @@ const safeUrl = u => /^https:\/\/earthquake\.usgs\.gov\//.test(String(u)) ? esc(
 
 /* ---------- 地図 ---------- */
 const map = L.map('map',{worldCopyJump:true,minZoom:2,scrollWheelZoom:false,zoomSnap:0}).setView([20,140],2);
+// 地図を動かし終えたときの位置の補正
+//  ・左右：世界1周ぶん動いたら元の位置に戻す（地図は繰り返しなので見た目は変わらず、震源がいつも見える）
+//  ・上下：地図のない場所まで行きすぎたら、地図の端まで戻す
+let fixing=false;
+map.on('moveend',()=>{
+  if(fixing) return;
+  const c=map.getCenter(), z=map.getZoom(), h=map.getSize().y;
+  const top=map.project([85.06,0],z).y, bot=map.project([-85.06,0],z).y, p=map.project(c,z);
+  const y = bot-top<=h ? (top+bot)/2 : Math.max(top+h/2,Math.min(bot-h/2,p.y));
+  const lat=map.unproject([p.x,y],z).lat, lng=map.wrapLatLng(c).lng;
+  if(Math.abs(lat-c.lat)<1e-6 && Math.abs(lng-c.lng)<1e-6) return;
+  fixing=true; map.setView([lat,lng],z,{animate:false}); fixing=false;
+});
 
 // タッチパッド操作：2本指でなぞる → 地図を動かす / ピンチ（または Ctrl+ホイール）→ 拡大・縮小
 map.getContainer().addEventListener('wheel',e=>{
@@ -381,8 +394,9 @@ function render(fit){
     const p=f.properties,[lon,lat,depth]=f.geometry.coordinates,m=p.mag??0;
     pts.push([lat,lon]);
     const isNew = Date.now()-p.time < 3600_000;
-    const mk=L.circleMarker([lat,lon],{radius:radius(m),color:color(m),fillColor:color(m),fillOpacity:isNew?.75:.4,weight:isNew?2:1});
-    mk.bindPopup(()=>quakeInfo(f)).addTo(layer);
+    // 地図を左右にスライドして出てくる隣の世界地図にも、同じ地震を描く
+    const mks=[-360,0,360].map(shift=>L.circleMarker([lat,lon+shift],{radius:radius(m),color:color(m),fillColor:color(m),fillOpacity:isNew?.75:.4,weight:isNew?2:1})
+      .bindPopup(()=>quakeInfo(f)).addTo(layer));
 
     const li=document.createElement('li'); li.tabIndex=0;
     li.innerHTML=`<div class="mag" style="background:${color(m)}">${m.toFixed(1)}</div>
@@ -391,7 +405,11 @@ function render(fit){
     li.querySelector('.country').textContent=label(f.country);
     const go=()=>{
       if(view==='3d' && globe) focusQuake(f);
-      else { map.flyTo([lat,lon],Math.max(map.getZoom(),5)); mk.openPopup(); }
+      else {
+        // いま見ている世界地図にいちばん近い側の円へ移動する
+        const k=Math.max(-1,Math.min(1,Math.round((map.getCenter().lng-lon)/360)));
+        map.flyTo([lat,lon+k*360],Math.max(map.getZoom(),5)); mks[k+1].openPopup();
+      }
     };
     li.onclick=go; li.onkeydown=e=>{if(e.key==='Enter')go()};
     list.appendChild(li);
