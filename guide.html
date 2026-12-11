@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; base-uri 'self'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>地震の基礎知識とこのサイトの見方｜世界地震モニター</title>
+<meta name="description" content="マグニチュードと震度の違い、震源の深さ、プレート境界と地震の関係など、世界の地震を見るための基礎知識を解説。世界地震モニターの地図と3D地球儀の見方、USGSデータの注意点もまとめています。">
+<link rel="canonical" href="https://codyhiga.github.io/earthquake-monitor/guide.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="世界地震モニター">
+<meta property="og:title" content="地震の基礎知識とこのサイトの見方">
+<meta property="og:description" content="マグニチュードと震度の違い、震源の深さ、プレート境界と地震の関係をわかりやすく解説。">
+<meta property="og:url" content="https://codyhiga.github.io/earthquake-monitor/guide.html">
+<meta property="og:image" content="https://codyhiga.github.io/earthquake-monitor/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="世界地震モニター。3D地球儀に世界の地震とプレート境界を表示">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://codyhiga.github.io/earthquake-monitor/og-image.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23e5484d' fill-opacity='.25'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%23e5484d' fill-opacity='.5'/%3E%3Ccircle cx='16' cy='16' r='3.5' fill='%23e5484d'/%3E%3C/svg%3E">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Article","headline":"地震の基礎知識とこのサイトの見方",
+ "description":"マグニチュードと震度の違い、震源の深さ、プレート境界と地震の関係、世界地震モニターの見方を解説。",
+ "inLanguage":"ja","mainEntityOfPage":"https://codyhiga.github.io/earthquake-monitor/guide.html",
+ "image":"https://codyhiga.github.io/earthquake-monitor/og-image.png","dateModified":"2026-12-12",
+ "isPartOf":{"@type":"WebSite","name":"世界地震モニター","url":"https://codyhiga.github.io/earthquake-monitor/"}}
+</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* 読み物ページ：アプリと同じ暗い配色、本文は1段組み・約65字幅 */
+:root{--bg:#0f1418;--panel:#161d23;--line:#25303a;--fg:#e6edf2;--muted:#8a9aa8;--accent:#4fb3d9;
+--plate:#c77dff;--m1:#6cc28a;--m3:#e8c547;--m5:#f08a3c;--m7:#e5484d;
+--sans:"Noto Sans JP",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,monospace;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.9 var(--sans)}
+a{color:var(--accent)}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.top{position:sticky;top:0;z-index:5;background:rgba(15,20,24,.92);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.top .in{max-width:760px;margin:0 auto;padding:12px max(16px,env(safe-area-inset-right,0px)) 12px max(16px,env(safe-area-inset-left,0px));
+  display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--fg);text-decoration:none}
+.brand i{width:8px;height:8px;border-radius:50%;background:var(--m7)}
+.btn{display:inline-block;padding:6px 12px;border:1px solid var(--accent);border-radius:6px;text-decoration:none;font-size:14px;white-space:nowrap}
+main{max-width:760px;margin:0 auto;padding:40px max(16px,env(safe-area-inset-right,0px)) 80px max(16px,env(safe-area-inset-left,0px))}
+.eyebrow{font:500 12px var(--mono);letter-spacing:.2em;color:var(--accent);margin:0}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.3;margin:8px 0 16px;font-weight:900;text-wrap:balance}
+.lead{color:#c3cfd8;margin:0 0 28px}
+nav.toc{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px 20px;margin:0 0 40px}
+nav.toc p{margin:0 0 6px;font-weight:700;font-size:14px;color:var(--muted)}
+nav.toc ol{margin:0;padding-left:1.4em;line-height:2}
+h2{font-size:24px;line-height:1.4;margin:56px 0 12px;padding-top:8px;border-top:1px solid var(--line);text-wrap:balance}
+h3{font-size:18px;margin:28px 0 6px}
+p{margin:0 0 16px}
+.note{border-left:3px solid var(--m5);background:var(--panel);padding:12px 16px;border-radius:0 6px 6px 0;margin:0 0 20px;font-size:15px}
+.scroll{overflow-x:auto;margin:0 0 20px}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:420px}
+th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:700;font-size:13px}
+td.num{font-family:var(--mono);font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:6px}
+.line{display:inline-block;width:18px;border-top:2px solid var(--plate);vertical-align:4px;margin-right:6px}
+dl{margin:0 0 20px}
+dt{font-weight:700;margin-top:18px}
+dd{margin:4px 0 0}
+footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;padding:24px max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px));max-width:760px;margin:0 auto}
+</style>
+</head>
+<body>
+<div class="top"><div class="in">
+  <a class="brand" href="./"><i></i>世界地震モニター</a>
+  <a class="btn" href="./">地震マップを開く</a>
+</div></div>
+
+<main>
+  <p class="eyebrow">GUIDE</p>
+  <h1>地震の基礎知識とこのサイトの見方</h1>
+  <p class="lead">世界地震モニターは、世界中で起きている地震を地図と3D地球儀に表示するサイトです。表示される数字や色が何を意味するのか、地震を見るうえで知っておきたい基本をまとめました。</p>
+
+  <nav class="toc" aria-label="目次">
+    <p>目次</p>
+    <ol>
+      <li><a href="#magnitude">マグニチュードとは</a></li>
+      <li><a href="#shindo">マグニチュードと震度の違い</a></li>
+      <li><a href="#depth">震源の深さ</a></li>
+      <li><a href="#plates">プレート境界と地震</a></li>
+      <li><a href="#howto">このサイトの見方</a></li>
+      <li><a href="#data">データについての注意</a></li>
+      <li><a href="#faq">よくある質問</a></li>
+    </ol>
+  </nav>
+
+  <h2 id="magnitude">マグニチュードとは</h2>
+  <p>マグニチュード（M）は、地震そのものの規模、つまり震源で解放されたエネルギーの大きさを表す数値です。1つの地震に対して、マグニチュードは基本的に1つだけ決まります。</p>
+  <p>マグニチュードは対数で表されるため、数字が1違うだけで規模は大きく変わります。1大きくなるとエネルギーは約32倍、2大きくなると約1000倍になります。M8の地震は、M6の地震のおよそ1000個分のエネルギーを持っています。</p>
+  <div class="scroll"><table>
+    <thead><tr><th>マグニチュードの差</th><th>エネルギーの比</th><th>目安</th></tr></thead>
+    <tbody>
+      <tr><td class="num">+0.2</td><td class="num">約2倍</td><td>少しの差でも規模は倍になる</td></tr>
+      <tr><td class="num">+1</td><td class="num">約32倍</td><td>M5とM6の差</td></tr>
+      <tr><td class="num">+2</td><td class="num">約1,000倍</td><td>M6とM8の差</td></tr>
+      <tr><td class="num">+3</td><td class="num">約32,000倍</td><td>M6とM9の差</td></tr>
+    </tbody>
+  </table></div>
+  <p>マグニチュードには計算方法の違う種類があります。大きな地震では、断層のずれの大きさから求めるモーメントマグニチュード（Mw）がよく使われます。このサイトが使うUSGS（アメリカ地質調査所）のデータも、地震ごとに種類の違うマグニチュードが入っています。気象庁が発表する気象庁マグニチュード（Mj）とは、同じ地震でも値が少し違うことがあります。</p>
+
+  <h2 id="shindo">マグニチュードと震度の違い</h2>
+  <p>マグニチュードが「地震そのものの大きさ」なのに対し、震度は「ある場所がどれだけ揺れたか」を表します。電球にたとえると、マグニチュードは電球の明るさ、震度は電球から離れた場所の明るさです。</p>
+  <p>同じ地震でも、震源に近い場所では震度が大きく、遠い場所では小さくなります。地盤のやわらかさによっても揺れ方は変わります。そのため、1つの地震に対して震度は場所ごとにたくさんあります。</p>
+  <p>日本の震度は気象庁が定めたもので、0、1、2、3、4、5弱、5強、6弱、6強、7の10段階です。このサイトは世界のデータを扱うため、震度は表示していません。日本国内の各地の震度は<a href="https://www.jma.go.jp/bosai/map.html?contents=earthquake_map" target="_blank" rel="noopener noreferrer">気象庁の地震情報</a>で確認できます。</p>
+
+  <h2 id="depth">震源の深さ</h2>
+  <p>震源は、地下で岩盤がずれ始めた場所です。その深さによって、地震は大きく3つに分けられます。</p>
+  <div class="scroll"><table>
+    <thead><tr><th>分類</th><th>深さ</th><th>特徴</th></tr></thead>
+    <tbody>
+      <tr><td>浅い地震</td><td class="num">0〜70 km</td><td>地震の大半を占める。同じマグニチュードでも地表が強く揺れやすく、被害が出やすい</td></tr>
+      <tr><td>やや深い地震</td><td class="num">70〜300 km</td><td>沈み込んだプレートの内部で起きることが多い</td></tr>
+      <tr><td>深い地震</td><td class="num">300〜700 km</td><td>深く沈み込んだプレートの中で起きる。揺れは広い範囲に伝わるが、震源の真上でも弱めになりやすい</td></tr>
+    </tbody>
+  </table></div>
+  <p>深い地震は、プレートが沈み込んでいる場所にしか起きません。日本海の下、フィジーやトンガの周辺、南米のペルーやボリビアの下などで見られます。このサイトのリストに「深さ600km」といった地震が出てきたら、沈み込んだプレートの中で起きた地震です。</p>
+  <p>日本では、日本海側の深い場所で起きた地震で、震源から遠い太平洋側のほうが強く揺れることがあります。これは「異常震域」と呼ばれ、沈み込んだ太平洋プレートが揺れを伝えやすいために起こります。</p>
+
+  <h2 id="plates">プレート境界と地震</h2>
+  <p>地球の表面は、プレートと呼ばれる十数枚の大きな岩盤と、多数の小さな岩盤でおおわれています。プレートは1年に数センチほどの速さで動いていて、プレートどうしがぶつかったり、すれ違ったりする境界に力がたまります。その力が限界を超えて解放されるのが地震です。世界の地震の大部分は、このプレート境界の近くで起きています。</p>
+  <h3>プレート境界の3つの種類</h3>
+  <dl>
+    <dt>近づく境界（沈み込み帯・衝突帯）</dt>
+    <dd>一方のプレートがもう一方の下に沈み込む場所です。日本海溝、南海トラフ、チリ海溝、スマトラ沖などがこれにあたり、M8〜9の巨大地震が起きるのはほとんどがこの種類の境界です。インドとユーラシアがぶつかるヒマラヤのような、大陸どうしが衝突する場所も含まれます。</dd>
+    <dt>離れる境界（海嶺）</dt>
+    <dd>プレートが左右に広がっていく場所です。大西洋の真ん中を南北に走る大西洋中央海嶺や、アイスランドが代表例です。地震は多いものの、規模は比較的小さめです。</dd>
+    <dt>すれ違う境界（トランスフォーム断層）</dt>
+    <dd>プレートが水平方向にすれ違う場所です。アメリカ・カリフォルニア州のサンアンドレアス断層や、トルコの北アナトリア断層が有名です。</dd>
+  </dl>
+  <h3>環太平洋火山帯</h3>
+  <p>太平洋をぐるりと囲むプレート境界は「環太平洋火山帯」と呼ばれ、世界の大きな地震の大半がここに集中しています。日本、カムチャツカ、アラスカ、アメリカ西海岸、中南米、ニュージーランド、トンガ、インドネシアなどがこの帯の上にあります。このサイトの地図でも、地震の円が太平洋の縁に沿って並ぶ様子が見られます。</p>
+  <p>日本は4枚のプレートが集まる場所にあり、国土の面積は世界の1%に満たないのに、世界で起きるM6以上の地震のおよそ2割が日本周辺で起きています（内閣府『防災白書』）。</p>
+  <h3>このサイトのプレート境界データ</h3>
+  <p>地図の紫の線は、地球物理学者ピーター・バードが2003年に発表したプレート境界モデル（PB2002）です。52枚のプレートに分けた細かいモデルのため、日本付近は教科書でよく見る「北米プレート」「ユーラシアプレート」ではなく、「オホーツクプレート」「アムールプレート」として表示されます。どちらの分け方も研究で使われています。</p>
+
+  <h2 id="howto">このサイトの見方</h2>
+  <h3>円の色と大きさ</h3>
+  <div class="scroll"><table>
+    <thead><tr><th>色</th><th>マグニチュード</th><th>目安</th></tr></thead>
+    <tbody>
+      <tr><td><span class="dot" style="background:var(--m7)"></span>赤</td><td class="num">M7以上</td><td>大地震。広い範囲で被害が出るおそれがある</td></tr>
+      <tr><td><span class="dot" style="background:var(--m5)"></span>オレンジ</td><td class="num">M5〜7</td><td>震源の近くで強い揺れになることがある</td></tr>
+      <tr><td><span class="dot" style="background:var(--m3)"></span>黄</td><td class="num">M3〜5</td><td>震源の近くで揺れを感じる程度</td></tr>
+      <tr><td><span class="dot" style="background:var(--m1)"></span>緑</td><td class="num">M3未満</td><td>小さな地震。揺れを感じないことも多い</td></tr>
+    </tbody>
+  </table></div>
+  <p>円の大きさもマグニチュードで変わります。2D地図では、マグニチュードが1上がるごとに半径が約1.7倍になります。3D地球儀では約1.6倍です。実際のエネルギーの差（1上がるごとに約32倍）をそのまま円の大きさにすると、小さな地震が見えなくなってしまうので、見やすさを優先した大きさにしています。</p>
+  <p>発生から1時間以内の地震は、色を濃く表示します。3D地球儀では、地震から広がる波紋も濃く、速く繰り返します。</p>
+  <h3>そのほかの表示と操作</h3>
+  <ul>
+    <li><span class="line"></span>紫の線：プレート境界。「プレート ON/OFF」で表示を切り替えられます。</li>
+    <li>期間の切り替え：過去1時間から、過去30日の顕著な地震まで選べます。</li>
+    <li>国・地名の検索：国名は日本語でも英語でも検索できます。国名に当てはまらない言葉は、USGSの地名から探します。</li>
+    <li>2D地図と3D地球：右上のボタンで切り替えます。3D地球では北極点・南極点と自転軸も表示されます。</li>
+    <li>通知音：オンにすると、新しい地震が加わったときに音が鳴ります。</li>
+  </ul>
+
+  <h2 id="data">データについての注意</h2>
+  <p>地震のデータは、USGS（アメリカ地質調査所）が公開しているリアルタイムの地震情報を使っています。このサイトは60秒ごとに最新のデータを読み込み直します。</p>
+  <div class="note">
+    <p>このサイトの情報は、防災の判断に使う公式の情報ではありません。日本国内の地震・津波の情報は、必ず<a href="https://www.jma.go.jp/bosai/map.html?contents=earthquake_map" target="_blank" rel="noopener noreferrer">気象庁</a>や自治体の発表を確認してください。</p>
+  </div>
+  <ul>
+    <li><strong>小さな地震は載らないことがある：</strong>USGSはアメリカ国内の小さな地震まで細かく記録していますが、国外の地震は主にM4.5前後より大きいものが中心です。日本の小さな地震は、気象庁の情報には載っていても、このサイトには出ないことがあります。</li>
+    <li><strong>値は後から変わることがある：</strong>発生直後の自動計算の値は、専門家の確認によって数時間〜数日のうちにマグニチュードや震源の位置が修正されることがあります。</li>
+    <li><strong>「津波情報あり」の意味：</strong>USGSが、津波の可能性がある海域の大きな地震に付けている目印です。津波が発生した、または津波警報が出たという意味ではありません。</li>
+    <li><strong>国の判定：</strong>どの国の地震かは、震源の位置と国境線、USGSの地名から自動で判定しています。海の地震は、近くの国や「海域・その他」に分類されます。</li>
+  </ul>
+
+  <h2 id="faq">よくある質問</h2>
+  <dl>
+    <dt>気象庁の発表とマグニチュードが違うのはなぜですか？</dt>
+    <dd>計算方法や使う観測データが違うためです。気象庁は日本国内の観測網をもとに気象庁マグニチュード（Mj）を計算し、USGSは世界の観測網をもとに計算しています。同じ地震でも0.1〜0.5程度違うことはよくあります。</dd>
+    <dt>地震が多い日と少ない日があるのはなぜですか？</dt>
+    <dd>大きな地震のあとには、余震がまとまって起きるためです。M2.5以上の地震は、世界で1日に数十件ほど記録されるのが普通です。</dd>
+    <dt>地震を予知できますか？</dt>
+    <dd>現在の科学では、地震が起きる日時・場所・大きさを前もって正確に言い当てることはできません。このサイトも、すでに起きた地震を表示するものです。</dd>
+    <dt>スマートフォンでも見られますか？</dt>
+    <dd>見られます。画面の幅に合わせて、地図とリストが上下に並びます。3D地球儀は処理が重いため、古い端末では動きが遅くなることがあります。</dd>
+  </dl>
+
+  <p><a class="btn" href="./">地震マップを開く</a></p>
+</main>
+
+<footer>
+  <p>世界地震モニター ／ 地震データ：<a href="https://earthquake.usgs.gov/earthquakes/feed/" target="_blank" rel="noopener noreferrer">USGS</a> ／ プレート境界：Bird (2003) PB2002 ／ 国境：Natural Earth</p>
+</footer>
+</body>
+</html>
