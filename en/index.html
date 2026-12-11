@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://server.arcgisonline.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; connect-src https://earthquake.usgs.gov https://cdn.jsdelivr.net; base-uri 'self'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>World Earthquake Monitor | Live Earthquake Map and 3D Globe</title>
+<meta name="description" content="See earthquakes happening around the world in real time on a map and an interactive 3D globe. Data from the USGS refreshes every 60 seconds, with magnitude, depth, tectonic plate boundaries and filtering by country.">
+<meta name="keywords" content="earthquake,live earthquake map,real-time earthquakes,earthquakes today,3D globe,tectonic plates,plate boundaries,USGS,magnitude">
+<link rel="canonical" href="https://codyhiga.github.io/earthquake-monitor/en/">
+<link rel="alternate" hreflang="ja" href="https://codyhiga.github.io/earthquake-monitor/">
+<link rel="alternate" hreflang="en" href="https://codyhiga.github.io/earthquake-monitor/en/">
+<link rel="alternate" hreflang="x-default" href="https://codyhiga.github.io/earthquake-monitor/en/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="World Earthquake Monitor">
+<meta property="og:description" content="Live earthquakes around the world on a map and a 3D globe. Refreshes every 60 seconds.">
+<meta property="og:url" content="https://codyhiga.github.io/earthquake-monitor/en/">
+<meta property="og:site_name" content="World Earthquake Monitor">
+<meta property="og:image" content="https://codyhiga.github.io/earthquake-monitor/og-image-en.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="World Earthquake Monitor: recent earthquakes and plate boundaries on a 3D globe">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://codyhiga.github.io/earthquake-monitor/og-image-en.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23e5484d' fill-opacity='.25'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%23e5484d' fill-opacity='.5'/%3E%3Ccircle cx='16' cy='16' r='3.5' fill='%23e5484d'/%3E%3C/svg%3E">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"World Earthquake Monitor","url":"https://codyhiga.github.io/earthquake-monitor/en/",
+ "description":"A web app that shows earthquakes around the world in real time on a map and a 3D globe, using USGS data.","applicationCategory":"ReferenceApplication",
+ "inLanguage":"en","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
+</script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" integrity="sha384-c6Rcwz4e4CITMbu/NBmnNS8yN2sC3cUElMEMfP3vqqKFp7GOYaaBBCqmaWBjmkjb" crossorigin="anonymous">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&family=Noto+Sans+JP:wght@400;700&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+:root{--bg:#0f1418;--panel:#161d23;--line:#25303a;--fg:#e6edf2;--muted:#8a9aa8;--accent:#4fb3d9;--hover:#1c252d;
+--plate:#c77dff;--m1:#6cc28a;--m3:#e8c547;--m5:#f08a3c;--m7:#e5484d;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);font:14px/1.5 "Inter","Noto Sans JP",system-ui,sans-serif}
+.app{display:grid;grid-template-columns:360px 1fr;height:100%}
+aside{background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+header{padding:16px;border-bottom:1px solid var(--line);display:grid;gap:10px}
+h1{font-size:18px;margin:0;display:flex;align-items:center;gap:8px}
+.titlebar{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.langlink{font-size:12px;color:var(--accent);border:1px solid var(--line);border-radius:6px;padding:2px 8px;text-decoration:none;white-space:nowrap}
+.langlink:hover{border-color:var(--accent)}
+.live{width:8px;height:8px;border-radius:50%;background:var(--m7);animation:p 1.6s infinite}
+@keyframes p{50%{opacity:.25}}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px 8px}
+.stat b{display:block;font:500 18px "JetBrains Mono",monospace}
+.stat span{font-size:11px;color:var(--muted)}
+.controls{display:flex;gap:8px;flex-wrap:wrap}
+select,button,input{background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:6px 8px;font:inherit}
+select,button{cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:-1px}
+.meta{font-size:11px;color:var(--muted)}
+
+/* 国の検索付きドロップダウン */
+.combo{position:relative}
+.combo-row{display:flex;gap:6px}
+.combo input{flex:1;min-width:0}
+.combo .toggle,.combo .clear{padding:6px 10px}
+.combo ul.opts{position:absolute;z-index:1000;left:0;right:0;top:calc(100% + 4px);max-height:320px;overflow-y:auto;
+  background:var(--panel);border:1px solid var(--line);border-radius:6px;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.opts li{display:flex;justify-content:space-between;gap:8px;padding:7px 10px;border:0;cursor:pointer}
+.opts li[aria-selected="true"],.opts li:hover{background:var(--hover)}
+.opts li .n{color:var(--muted);font:500 12px "JetBrains Mono",monospace}
+.opts li.empty{color:var(--muted);cursor:default}
+.opts li.empty:hover{background:none}
+
+ul#list{list-style:none;margin:0;padding:0;overflow-y:auto;flex:1}
+#list li{display:grid;grid-template-columns:52px 1fr;gap:10px;padding:10px 16px;border-bottom:1px solid var(--line);cursor:pointer}
+#list li:hover,#list li:focus-visible{background:var(--hover);outline:none}
+#list li.none{display:block;color:var(--muted);cursor:default}
+.mag{font:500 16px "JetBrains Mono",monospace;border-radius:6px;text-align:center;padding:6px 0;color:#0f1418;align-self:start}
+.place{font-weight:700;overflow-wrap:anywhere}
+.country{font-size:11px;color:var(--accent)}
+.time{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.tsu{color:var(--m5);font-size:11px;font-weight:700}
+.about{border-top:1px solid var(--line);padding:10px 16px;font-size:11px;line-height:1.6;color:var(--muted);max-height:30%;overflow-y:auto}
+.about p{margin:0 0 6px}
+.about a{color:var(--accent)}
+.stage{position:relative;min-width:0;min-height:0;overflow:hidden}
+#map,#globe{position:absolute;inset:0}
+#map{background:#0b1013}
+#globe{background:#000;cursor:grab}
+.viewbar{position:absolute;top:10px;right:10px;z-index:1001;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.viewbar button{background:var(--panel);box-shadow:0 2px 8px rgba(0,0,0,.4)}
+.viewbar button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+.viewbar .grp{display:flex;gap:6px}
+.viewbar .grp[hidden]{display:none}
+.legend{position:absolute;right:10px;bottom:24px;z-index:1001;pointer-events:none;
+  background:var(--panel);color:var(--fg);padding:8px 10px;border-radius:6px;border:1px solid var(--line);font-size:12px;line-height:1.8}
+.card{position:absolute;left:10px;bottom:24px;z-index:1001;max-width:min(320px,calc(100% - 20px));
+  background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 32px 10px 12px;line-height:1.6;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+.card a{color:var(--accent)}
+.card .x{position:absolute;top:4px;right:4px;border:0;background:none;padding:4px 8px;color:var(--muted)}
+.scene-tooltip{background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:4px 8px;font:12px/1.5 "Noto Sans JP",sans-serif}
+.pole-label{display:flex;align-items:center;gap:6px;transform:translate(-6px,-50%);pointer-events:none;white-space:nowrap;
+  color:#fff;font:700 13px "Noto Sans JP",sans-serif;text-shadow:0 0 3px #000,0 0 6px #000}
+.pole-label .dot{width:10px;height:10px;border-radius:50%;background:#fff;box-shadow:0 0 8px 2px rgba(255,255,255,.7)}
+.pole-label small{font:500 11px "JetBrains Mono",monospace;color:#cfd8df}
+.globe-label{color:var(--plate);font:700 12px "Noto Sans JP",sans-serif;letter-spacing:.08em;white-space:nowrap;
+  text-shadow:0 0 3px #000,0 0 6px #000;pointer-events:none;transform:translate(-50%,-50%)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--panel);color:var(--fg)}
+.leaflet-popup-content a{color:var(--accent)}
+.legend .pl{display:inline-block;width:14px;border-top:2px solid var(--plate);vertical-align:middle;margin-right:6px}
+.plate-label{color:var(--plate);font:700 12px "Noto Sans JP",sans-serif;letter-spacing:.08em;white-space:nowrap;
+  text-shadow:0 0 3px #000,0 0 6px #000;pointer-events:none;transform:translate(-50%,-50%)}
+.leaflet-tooltip.plate-tip{background:var(--panel);color:var(--fg);border:1px solid var(--line);box-shadow:none}
+.leaflet-tooltip.plate-tip::before{display:none}
+@media(max-width:760px){.app{grid-template-columns:1fr;grid-template-rows:45vh 1fr}aside{order:2;border-right:0}.stage{order:1}.legend{display:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <header>
+      <div class="titlebar">
+        <h1><span class="live"></span>World Earthquake Monitor</h1>
+        <a class="langlink" href="../" hreflang="ja" lang="ja">日本語</a>
+      </div>
+      <div class="stats">
+        <div class="stat"><b id="sCount">–</b><span>Quakes</span></div>
+        <div class="stat"><b id="sMax">–</b><span>Max M</span></div>
+        <div class="stat"><b id="sJp">–</b><span>M5+</span></div>
+      </div>
+      <div class="controls">
+        <select id="feed" aria-label="Time period">
+          <option value="all_hour">Past hour · all</option>
+          <option value="all_day">Past day · all</option>
+          <option value="2.5_day" selected>Past day · M2.5+</option>
+          <option value="2.5_week">Past 7 days · M2.5+</option>
+          <option value="4.5_week">Past 7 days · M4.5+</option>
+          <option value="significant_month">Past 30 days · significant</option>
+        </select>
+        <button id="reload">Refresh</button>
+        <button id="sound" aria-pressed="false">Sound OFF</button>
+        <button id="plates" aria-pressed="true">Plates ON</button>
+      </div>
+      <div class="combo" id="combo">
+        <div class="combo-row">
+          <input id="country" type="text" role="combobox" aria-expanded="false" aria-controls="opts" aria-autocomplete="list"
+                 placeholder="Country or place, e.g. Chile" autocomplete="off">
+          <button class="toggle" id="toggle" aria-label="Show country list">▾</button>
+          <button class="clear" id="clear" aria-label="Clear filter" hidden>✕</button>
+        </div>
+        <ul class="opts" id="opts" role="listbox" hidden></ul>
+      </div>
+      <div class="meta" id="status">Loading…</div>
+    </header>
+    <ul id="list"></ul>
+    <footer class="about">
+      <p>World Earthquake Monitor shows earthquakes happening around the world in real time, on a map and on a 3D globe.
+      It uses the public feed of the USGS (U.S. Geological Survey) and refreshes every 60 seconds.
+      You can see each quake's location, magnitude and depth, show tectonic plate boundaries, and filter by country.</p>
+      <p><a href="guide.html">Earthquake basics and how to read this map</a> (magnitude vs. intensity, depth, plate boundaries)</p>
+      <p>This site is not an official warning service. For alerts where you live, follow your national or local authorities.</p>
+    </footer>
+  </aside>
+  <div class="stage" id="stage">
+    <div id="map"></div>
+    <div id="globe" hidden></div>
+    <div class="viewbar">
+      <div class="grp" role="group" aria-label="View">
+        <button id="v2d" aria-pressed="true">2D map</button>
+        <button id="v3d" aria-pressed="false">3D globe</button>
+      </div>
+      <div class="grp" id="globeOpts" hidden>
+        <button id="tex" aria-pressed="false">Night view</button>
+        <button id="spin" aria-pressed="true">Rotate ON</button>
+      </div>
+    </div>
+    <div class="legend">
+      <i style="background:#e5484d"></i>M7+<br><i style="background:#f08a3c"></i>M5–7<br>
+      <i style="background:#e8c547"></i>M3–5<br><i style="background:#6cc28a"></i>M&lt;3<br>
+      <span class="pl"></span>Plate boundary
+    </div>
+    <div class="card" id="card" hidden></div>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" integrity="sha384-NElt3Op+9NBMCYaef5HxeJmU4Xeard/Lku8ek6hoPTvYkQPh3zLIrJP7KiRocsxO" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js" integrity="sha384-Ukv1p/xTma6P4/2bY5KzWBw+ydSpXmhCMtyciIQVDJ1RmOxtCYNMF1uXT9T63H67" crossorigin="anonymous"></script>
+<script src="../app.js"></script>
+</body>
+</html>

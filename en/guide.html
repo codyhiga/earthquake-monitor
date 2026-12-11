@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; base-uri 'self'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Earthquake Basics and How to Read the Map | World Earthquake Monitor</title>
+<meta name="description" content="Magnitude vs. intensity, earthquake depth, and how tectonic plate boundaries produce earthquakes, explained simply. Plus how to read World Earthquake Monitor's map and 3D globe, and what to know about the USGS data.">
+<link rel="canonical" href="https://codyhiga.github.io/earthquake-monitor/en/guide.html">
+<link rel="alternate" hreflang="ja" href="https://codyhiga.github.io/earthquake-monitor/guide.html">
+<link rel="alternate" hreflang="en" href="https://codyhiga.github.io/earthquake-monitor/en/guide.html">
+<link rel="alternate" hreflang="x-default" href="https://codyhiga.github.io/earthquake-monitor/en/guide.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="World Earthquake Monitor">
+<meta property="og:title" content="Earthquake Basics and How to Read the Map">
+<meta property="og:description" content="Magnitude vs. intensity, earthquake depth, and plate boundaries, explained simply.">
+<meta property="og:url" content="https://codyhiga.github.io/earthquake-monitor/en/guide.html">
+<meta property="og:image" content="https://codyhiga.github.io/earthquake-monitor/og-image-en.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="World Earthquake Monitor: recent earthquakes and plate boundaries on a 3D globe">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://codyhiga.github.io/earthquake-monitor/og-image-en.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23e5484d' fill-opacity='.25'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%23e5484d' fill-opacity='.5'/%3E%3Ccircle cx='16' cy='16' r='3.5' fill='%23e5484d'/%3E%3C/svg%3E">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Article","headline":"Earthquake Basics and How to Read the Map",
+ "description":"Magnitude vs. intensity, earthquake depth, plate boundaries, and how to read World Earthquake Monitor.",
+ "inLanguage":"en","mainEntityOfPage":"https://codyhiga.github.io/earthquake-monitor/en/guide.html",
+ "image":"https://codyhiga.github.io/earthquake-monitor/og-image-en.png","dateModified":"2026-12-12",
+ "isPartOf":{"@type":"WebSite","name":"World Earthquake Monitor","url":"https://codyhiga.github.io/earthquake-monitor/en/"}}
+</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Reading page: same dark palette as the app, single column about 65 characters wide */
+:root{--bg:#0f1418;--panel:#161d23;--line:#25303a;--fg:#e6edf2;--muted:#8a9aa8;--accent:#4fb3d9;
+--plate:#c77dff;--m1:#6cc28a;--m3:#e8c547;--m5:#f08a3c;--m7:#e5484d;
+--sans:"Inter",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,monospace;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.75 var(--sans)}
+a{color:var(--accent)}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.top{position:sticky;top:0;z-index:5;background:rgba(15,20,24,.92);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.top .in{max-width:760px;margin:0 auto;padding:12px max(16px,env(safe-area-inset-right,0px)) 12px max(16px,env(safe-area-inset-left,0px));
+  display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--fg);text-decoration:none}
+.brand i{width:8px;height:8px;border-radius:50%;background:var(--m7)}
+.links{display:flex;gap:8px;align-items:center}
+.btn{display:inline-block;padding:6px 12px;border:1px solid var(--accent);border-radius:6px;text-decoration:none;font-size:14px;white-space:nowrap}
+.lang{font-size:13px;text-decoration:none;padding:6px 8px;white-space:nowrap}
+.brand{white-space:nowrap}
+@media (max-width:480px){ .top .btn{display:none} }  /* narrow screens: the site name already links to the map */
+main{max-width:760px;margin:0 auto;padding:40px max(16px,env(safe-area-inset-right,0px)) 80px max(16px,env(safe-area-inset-left,0px))}
+.eyebrow{font:500 12px var(--mono);letter-spacing:.2em;color:var(--accent);margin:0}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.2;margin:8px 0 16px;font-weight:900;letter-spacing:-.01em;text-wrap:balance}
+.lead{color:#c3cfd8;margin:0 0 28px}
+nav.toc{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px 20px;margin:0 0 40px}
+nav.toc p{margin:0 0 6px;font-weight:700;font-size:14px;color:var(--muted)}
+nav.toc ol{margin:0;padding-left:1.4em;line-height:2}
+h2{font-size:24px;line-height:1.35;margin:56px 0 12px;padding-top:8px;border-top:1px solid var(--line);text-wrap:balance}
+h3{font-size:18px;margin:28px 0 6px}
+p{margin:0 0 16px}
+.note{border-left:3px solid var(--m5);background:var(--panel);padding:12px 16px;border-radius:0 6px 6px 0;margin:0 0 20px;font-size:16px}
+.scroll{overflow-x:auto;margin:0 0 20px}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:420px}
+th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:700;font-size:13px}
+td.num{font-family:var(--mono);font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:6px}
+.line{display:inline-block;width:18px;border-top:2px solid var(--plate);vertical-align:4px;margin-right:6px}
+dl{margin:0 0 20px}
+dt{font-weight:700;margin-top:18px}
+dd{margin:4px 0 0}
+footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;padding:24px max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px));max-width:760px;margin:0 auto}
+</style>
+</head>
+<body>
+<div class="top"><div class="in">
+  <a class="brand" href="./"><i></i>World Earthquake Monitor</a>
+  <div class="links">
+    <a class="lang" href="../guide.html" hreflang="ja" lang="ja">日本語</a>
+    <a class="btn" href="./">Open the map</a>
+  </div>
+</div></div>
+
+<main>
+  <p class="eyebrow">GUIDE</p>
+  <h1>Earthquake basics and how to read the map</h1>
+  <p class="lead">World Earthquake Monitor shows earthquakes happening around the world on a map and a 3D globe. This page explains what the numbers and colors mean, and the basics worth knowing when you look at earthquakes.</p>
+
+  <nav class="toc" aria-label="Contents">
+    <p>Contents</p>
+    <ol>
+      <li><a href="#magnitude">What magnitude means</a></li>
+      <li><a href="#intensity">Magnitude vs. intensity</a></li>
+      <li><a href="#depth">Earthquake depth</a></li>
+      <li><a href="#plates">Plate boundaries and earthquakes</a></li>
+      <li><a href="#howto">How to read this site</a></li>
+      <li><a href="#data">About the data</a></li>
+      <li><a href="#faq">FAQ</a></li>
+    </ol>
+  </nav>
+
+  <h2 id="magnitude">What magnitude means</h2>
+  <p>Magnitude (M) measures the size of the earthquake itself: how much energy was released at the source. Each earthquake has essentially one magnitude.</p>
+  <p>The scale is logarithmic, so a small difference in the number is a big difference in size. One step up means about 32 times more energy, and two steps up means about 1,000 times more. An M8 earthquake releases roughly as much energy as 1,000 M6 earthquakes.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>Magnitude difference</th><th>Energy ratio</th><th>Example</th></tr></thead>
+    <tbody>
+      <tr><td class="num">+0.2</td><td class="num">about 2×</td><td>Even a small step doubles the energy</td></tr>
+      <tr><td class="num">+1</td><td class="num">about 32×</td><td>M5 compared with M6</td></tr>
+      <tr><td class="num">+2</td><td class="num">about 1,000×</td><td>M6 compared with M8</td></tr>
+      <tr><td class="num">+3</td><td class="num">about 32,000×</td><td>M6 compared with M9</td></tr>
+    </tbody>
+  </table></div>
+  <p>There are several magnitude types, each calculated differently. For larger earthquakes, scientists usually use moment magnitude (Mw), which is based on how much the fault slipped and over how large an area. The USGS data on this site includes different magnitude types for different events, so national agencies sometimes publish a slightly different value for the same earthquake.</p>
+
+  <h2 id="intensity">Magnitude vs. intensity</h2>
+  <p>Magnitude describes the earthquake itself. Intensity describes how strongly the ground shook at a particular place. Think of a light bulb: magnitude is the bulb's wattage, and intensity is how bright it looks from where you stand.</p>
+  <p>The same earthquake causes strong shaking near the source and weaker shaking farther away. Local ground conditions matter too: soft soil shakes more than solid rock. So one earthquake has one magnitude but many intensities, one for each location.</p>
+  <p>Countries use different intensity scales. The USGS uses the Modified Mercalli Intensity scale, written in Roman numerals from I (not felt) to XII (extreme). Japan uses its own seismic intensity scale with 10 levels from 0 to 7. This site shows magnitude only, because intensity is reported differently in each country. For shaking reports near you, check your national geological survey or meteorological agency.</p>
+
+  <h2 id="depth">Earthquake depth</h2>
+  <p>The hypocenter is the point underground where the rock first broke. Earthquakes are grouped into three depth ranges.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>Type</th><th>Depth</th><th>What it means</th></tr></thead>
+    <tbody>
+      <tr><td>Shallow</td><td class="num">0–70 km</td><td>Most earthquakes. At the same magnitude, they shake the surface harder and are more likely to cause damage</td></tr>
+      <tr><td>Intermediate</td><td class="num">70–300 km</td><td>Usually inside a tectonic plate that is sinking into the mantle</td></tr>
+      <tr><td>Deep</td><td class="num">300–700 km</td><td>Deep inside a sinking plate. Felt over a wide area, but shaking directly above is often moderate</td></tr>
+    </tbody>
+  </table></div>
+  <p>Deep earthquakes happen only where one plate is sinking beneath another: under the Sea of Japan, around Fiji and Tonga, and beneath Peru and Bolivia, for example. When you see an event in the list at a depth of 600 km, it happened inside a plate that has sunk deep into the Earth.</p>
+
+  <h2 id="plates">Plate boundaries and earthquakes</h2>
+  <p>Earth's surface is broken into about a dozen large tectonic plates and many smaller ones. The plates move a few centimeters per year. Where they push together or grind past each other, stress builds up in the rock. An earthquake is the sudden release of that stress. Most of the world's earthquakes happen along plate boundaries.</p>
+  <h3>Three kinds of plate boundaries</h3>
+  <dl>
+    <dt>Convergent boundaries (subduction and collision zones)</dt>
+    <dd>One plate sinks beneath another. The Japan Trench, the Chile Trench, the Cascadia subduction zone and the Sunda megathrust off Sumatra are examples. Nearly all M8 and M9 earthquakes happen at this kind of boundary. Places where continents collide, like the Himalayas where India meets Eurasia, also belong here.</dd>
+    <dt>Divergent boundaries (mid-ocean ridges)</dt>
+    <dd>Plates pull apart. The Mid-Atlantic Ridge, which runs down the middle of the Atlantic Ocean and through Iceland, is the best-known example. Earthquakes are common but usually smaller.</dd>
+    <dt>Transform boundaries</dt>
+    <dd>Plates slide past each other sideways. California's San Andreas Fault and Turkey's North Anatolian Fault are famous examples.</dd>
+  </dl>
+  <h3>The Ring of Fire</h3>
+  <p>The chain of plate boundaries around the Pacific Ocean is called the Ring of Fire. Most of the world's largest earthquakes happen along it. Japan, Kamchatka, Alaska, the west coast of the Americas, New Zealand, Tonga and Indonesia all sit on the ring. On this site's map you can see the quake circles lining up along the edges of the Pacific.</p>
+  <h3>The plate boundary data on this site</h3>
+  <p>The purple lines show PB2002, a plate boundary model published by geophysicist Peter Bird in 2003. It divides the Earth into 52 plates. Because it is so detailed, the area around Japan appears as the Okhotsk and Amur plates rather than the North American and Eurasian plates shown in many textbooks. Both ways of dividing the plates are used in research.</p>
+
+  <h2 id="howto">How to read this site</h2>
+  <h3>Circle color and size</h3>
+  <div class="scroll"><table>
+    <thead><tr><th>Color</th><th>Magnitude</th><th>Rough meaning</th></tr></thead>
+    <tbody>
+      <tr><td><span class="dot" style="background:var(--m7)"></span>Red</td><td class="num">M7+</td><td>Major earthquake. Damage possible over a wide area</td></tr>
+      <tr><td><span class="dot" style="background:var(--m5)"></span>Orange</td><td class="num">M5–7</td><td>Can cause strong shaking near the source</td></tr>
+      <tr><td><span class="dot" style="background:var(--m3)"></span>Yellow</td><td class="num">M3–5</td><td>Often felt near the source</td></tr>
+      <tr><td><span class="dot" style="background:var(--m1)"></span>Green</td><td class="num">Under M3</td><td>Small. Often not felt</td></tr>
+    </tbody>
+  </table></div>
+  <p>Circle size also grows with magnitude. On the 2D map, the radius grows about 1.7 times for each step of magnitude, and on the 3D globe about 1.6 times. Using the true energy difference (about 32 times per step) would make small earthquakes invisible, so the sizes are chosen for readability.</p>
+  <p>Earthquakes from the last hour are drawn in stronger colors. On the 3D globe their ripples are also brighter and repeat faster.</p>
+  <h3>Other features</h3>
+  <ul>
+    <li><span class="line"></span>Purple lines: plate boundaries. Turn them on or off with the Plates button.</li>
+    <li>Time period: choose anything from the past hour to significant earthquakes of the past 30 days.</li>
+    <li>Search: type a country name to filter. Other words search the USGS place names.</li>
+    <li>2D map and 3D globe: switch with the buttons at the top right. The globe also marks the North and South Poles and the rotation axis.</li>
+    <li>Sound: when on, a tone plays when a new earthquake appears.</li>
+    <li>Times are shown in your device's local time zone.</li>
+  </ul>
+
+  <h2 id="data">About the data</h2>
+  <p>Earthquake data comes from the real-time feeds of the USGS (U.S. Geological Survey). This site reloads the latest data every 60 seconds.</p>
+  <div class="note">
+    <p>This site is not an official warning service and should not be used for safety decisions. For earthquake and tsunami alerts, follow your national and local authorities.</p>
+  </div>
+  <ul>
+    <li><strong>Small earthquakes may be missing.</strong> The USGS records small earthquakes in the United States in detail, but outside the U.S. its feeds mostly include earthquakes of about M4.5 and larger.</li>
+    <li><strong>Values can change.</strong> The first automatic values are reviewed by seismologists, and the magnitude or location may be revised within hours or days.</li>
+    <li><strong>What the tsunami flag means.</strong> The USGS sets this flag for large earthquakes in ocean regions. It does not mean a tsunami happened or that a warning was issued.</li>
+    <li><strong>How countries are assigned.</strong> The country is worked out automatically from the epicenter, country borders and the USGS place name. Earthquakes at sea are assigned to a nearby country or to "Ocean / other".</li>
+  </ul>
+
+  <h2 id="faq">FAQ</h2>
+  <dl>
+    <dt>Why does the magnitude differ from my national agency's figure?</dt>
+    <dd>Agencies use different calculation methods and different sets of seismometers. Differences of 0.1 to 0.5 for the same earthquake are common.</dd>
+    <dt>Why are some days much busier than others?</dt>
+    <dd>After a large earthquake, many aftershocks follow. On a typical day, the USGS records a few dozen earthquakes of M2.5 or larger worldwide.</dd>
+    <dt>Can earthquakes be predicted?</dt>
+    <dd>No. Science cannot yet say in advance exactly when, where and how large an earthquake will be. This site shows earthquakes that have already happened.</dd>
+    <dt>Does it work on phones?</dt>
+    <dd>Yes. On narrow screens the map and the list stack vertically. The 3D globe is demanding, so it may run slowly on older devices.</dd>
+  </dl>
+
+  <p><a class="btn" href="./">Open the map</a></p>
+</main>
+
+<footer>
+  <p>World Earthquake Monitor · Earthquake data: <a href="https://earthquake.usgs.gov/earthquakes/feed/" target="_blank" rel="noopener noreferrer">USGS</a> · Plate boundaries: Bird (2003) PB2002 · Borders: Natural Earth</p>
+</footer>
+</body>
+</html>

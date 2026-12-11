@@ -10,6 +10,9 @@
 <meta name="keywords" content="地震,リアルタイム,世界の地震,地震マップ,震源,マグニチュード,プレート境界,USGS,3D地球儀">
 <meta name="google-site-verification" content="PP_mVid9AA_GIuWraf87fiWmfloxKcQrSLp2fKNnumQ">
 <link rel="canonical" href="https://codyhiga.github.io/earthquake-monitor/">
+<link rel="alternate" hreflang="ja" href="https://codyhiga.github.io/earthquake-monitor/">
+<link rel="alternate" hreflang="en" href="https://codyhiga.github.io/earthquake-monitor/en/">
+<link rel="alternate" hreflang="x-default" href="https://codyhiga.github.io/earthquake-monitor/en/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="世界地震モニター">
 <meta property="og:description" content="世界中の地震をリアルタイムで地図と3D地球儀に表示。60秒ごとに自動更新。">
@@ -39,6 +42,9 @@ html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);font:14px/1.
 aside{background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
 header{padding:16px;border-bottom:1px solid var(--line);display:grid;gap:10px}
 h1{font-size:18px;margin:0;display:flex;align-items:center;gap:8px}
+.titlebar{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.langlink{font-size:12px;color:var(--accent);border:1px solid var(--line);border-radius:6px;padding:2px 8px;text-decoration:none;white-space:nowrap}
+.langlink:hover{border-color:var(--accent)}
 .live{width:8px;height:8px;border-radius:50%;background:var(--m7);animation:p 1.6s infinite}
 @keyframes p{50%{opacity:.25}}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
@@ -113,7 +119,10 @@ ul#list{list-style:none;margin:0;padding:0;overflow-y:auto;flex:1}
 <div class="app">
   <aside>
     <header>
-      <h1><span class="live"></span>世界地震モニター</h1>
+      <div class="titlebar">
+        <h1><span class="live"></span>世界地震モニター</h1>
+        <a class="langlink" href="en/" hreflang="en" lang="en">English</a>
+      </div>
       <div class="stats">
         <div class="stat"><b id="sCount">–</b><span>件数</span></div>
         <div class="stat"><b id="sMax">–</b><span>最大M</span></div>

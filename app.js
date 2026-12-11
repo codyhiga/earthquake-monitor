@@ -1,5 +1,31 @@
 const REFRESH = 60_000;
-const OTHER = '海域・その他';
+const OTHER = '海域・その他';   // 「どの国にも当てはまらない」を表す内部用の名前（表示は言語ごとに T.other）
+
+/* ---------- 表示言語（<html lang> で切り替え） ---------- */
+const LANG = (document.documentElement.lang||'ja').toLowerCase().startsWith('en') ? 'en' : 'ja';
+const BASE_TITLE = document.title;
+const T = {
+  ja:{ other:'海域・その他', unknown:'場所不明', depth:'深さ', tsunami:'津波情報あり', details:'USGS 詳細',
+       ago:(n,u)=>n+({m:'分前',h:'時間前',d:'日前'})[u], plate:n=>n+'プレート', plateSep:' ／ ',
+       attrData:'データ: USGS / 国境: Natural Earth', attrPlate:'プレート境界: Bird (2003) PB2002',
+       north:'北極点', south:'南極点', axis:n=>n+'（自転軸）', close:'閉じる', spin:'自転', plates:'プレート', sound:'通知音',
+       loading3d:'3D地球を読み込み中…', fail3d:'3D表示を読み込めませんでした。ネット接続を確認してください。',
+       updating:'更新中…', updated:t=>`最終更新 ${t}・60秒ごとに自動更新`,
+       failData:'データを取得できませんでした。ネット接続を確認して「更新」を押してください。',
+       none:'該当する地震はありません。期間を広げるか、絞り込みを解除してください。',
+       noCountry:q=>`一致する国はありません。Enterで「${q}」を含む地名を検索します`, all:'すべての国・地域', count:n=>n+'件',
+       sep:'・', paren:t=>`（${t}）` },
+  en:{ other:'Ocean / other', unknown:'Unknown location', depth:'Depth', tsunami:'Tsunami flag (USGS)', details:'USGS event page',
+       ago:(n,u)=>n+({m:' min',h:' h',d:' d'})[u]+' ago', plate:n=>n+' Plate', plateSep:' / ',
+       attrData:'Data: USGS / Borders: Natural Earth', attrPlate:'Plate boundaries: Bird (2003) PB2002',
+       north:'North Pole', south:'South Pole', axis:n=>n+' (rotation axis)', close:'Close', spin:'Rotate', plates:'Plates', sound:'Sound',
+       loading3d:'Loading 3D globe…', fail3d:'Could not load the 3D globe. Check your connection.',
+       updating:'Updating…', updated:t=>`Updated ${t} · refreshes every 60 s`,
+       failData:'Could not load earthquake data. Check your connection, then press Refresh.',
+       none:'No earthquakes match. Choose a longer period or clear the filter.',
+       noCountry:q=>`No matching country. Press Enter to search places containing “${q}”`, all:'All countries and regions', count:n=>String(n),
+       sep:' · ', paren:t=>` (${t})` }
+}[LANG];
 const $ = id => document.getElementById(id);
 // 外部データを画面に出す前の安全対策：HTMLとして解釈される文字を無害化し、リンクはUSGSの https だけ許可する
 const esc = v => String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -32,7 +58,7 @@ map.getContainer().addEventListener('wheel',e=>{
     map.panBy([e.deltaX*unit, e.deltaY*unit], {animate:false});
   }
 },{passive:false});
-map.attributionControl.addAttribution('データ: USGS / 国境: Natural Earth');
+map.attributionControl.addAttribution(T.attrData);
 const tiles = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',{
   attribution:'Tiles &copy; Esri, HERE, Garmin, &copy; OpenStreetMap contributors',maxZoom:16}).addTo(map);
 map.createPane('fallback').style.zIndex = 150;
@@ -67,7 +93,16 @@ const ALIAS = {'Solomon Islands':'Solomon Is.','Dominican Republic':'Dominican R
  'Northern Mariana Islands':'N. Mariana Is.','Democratic Republic of the Congo':'Dem. Rep. Congo','Congo':'Dem. Rep. Congo',
  'East Timor':'Timor-Leste','Burma':'Myanmar','United States':'United States of America','U.S.':'United States of America'};
 US_STATES.forEach(s=>ALIAS[s]='United States of America');
-const label = en => JA[en] ? (JA[en]===en ? en : `${JA[en]} (${en})`) : en;
+// 国境データの省略形の国名（例: Dominican Rep.）を、英語版では正式な形にして表示する
+const EN_NAME = {'Dem. Rep. Congo':'DR Congo','Central African Rep.':'Central African Republic','Dominican Rep.':'Dominican Republic',
+ 'N. Mariana Is.':'Northern Mariana Islands','Bosnia and Herz.':'Bosnia and Herzegovina','Fr. Polynesia':'French Polynesia',
+ 'S. Sudan':'South Sudan','Eq. Guinea':'Equatorial Guinea','W. Sahara':'Western Sahara','N. Cyprus':'Northern Cyprus',
+ 'S. Geo. and the Is.':'South Georgia and the South Sandwich Islands','Fr. S. Antarctic Lands':'French Southern and Antarctic Lands',
+ 'Heard I. and McDonald Is.':'Heard Island and McDonald Islands','Br. Indian Ocean Ter.':'British Indian Ocean Territory',
+ 'St. Vin. and Gren.':'Saint Vincent and the Grenadines','Antigua and Barb.':'Antigua and Barbuda','St. Kitts and Nevis':'Saint Kitts and Nevis',
+ 'U.S. Virgin Is.':'U.S. Virgin Islands','United States of America':'United States'};
+const enName = n => EN_NAME[n] || n.replace(/ Is\.$/,' Islands');
+const label = en => en===OTHER ? T.other : LANG==='en' ? enName(en) : JA[en] ? `${JA[en]} (${en})` : en;
 
 /* ---------- 国境データ（国の判定用・地図画像が読めないときの予備表示） ---------- */
 let countries = null;   // [{name, bbox, polys}]
@@ -123,28 +158,40 @@ const countryOf = f => {
 /* ---------- 表示 ---------- */
 const color = m => m>=7?'#e5484d':m>=5?'#f08a3c':m>=3?'#e8c547':'#6cc28a';
 const radius = m => Math.max(3, Math.pow(1.7, m||0));
-const fmt = t => new Date(t).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'})+' JST';
-const ago = t => {const s=(Date.now()-t)/1000; return s<3600?Math.max(1,Math.round(s/60))+'分前':s<86400?Math.round(s/3600)+'時間前':Math.round(s/86400)+'日前'};
+// 日本語版は日本時間、英語版は閲覧者のパソコンの時刻（時差の略号つき）で表示する
+const fmt = t => LANG==='en'
+  ? new Date(t).toLocaleString('en-US',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false,timeZoneName:'short'})
+  : new Date(t).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'})+' JST';
+const ago = t => {const s=(Date.now()-t)/1000; return s<3600?T.ago(Math.max(1,Math.round(s/60)),'m'):s<86400?T.ago(Math.round(s/3600),'h'):T.ago(Math.round(s/86400),'d')};
 const nearJapan = ([lon,lat]) => lat>20&&lat<50&&lon>120&&lon<155;
 
 // 地震の詳細（2Dのポップアップと3Dのカードで共用）
 function quakeInfo(f){
   const p=f.properties,[, ,depth]=f.geometry.coordinates,m=p.mag??0;
   const d=document.createElement('div');
-  d.innerHTML=`<b>M${m.toFixed(1)}</b> <span class="pl"></span><br><span class="ct"></span><br>${fmt(p.time)}（${ago(p.time)}）<br>深さ ${depth.toFixed(1)} km`+
-    (p.tsunami?'<br><b style="color:#f08a3c">津波情報あり</b>':'')+`<br><a href="${safeUrl(p.url)}" target="_blank" rel="noopener noreferrer">USGS 詳細</a>`;
-  d.querySelector('.pl').textContent=p.place||'場所不明';
+  d.innerHTML=`<b>M${m.toFixed(1)}</b> <span class="pl"></span><br><span class="ct"></span><br>${fmt(p.time)}${T.paren(ago(p.time))}<br>${T.depth} ${depth.toFixed(1)} km`+
+    (p.tsunami?`<br><b style="color:#f08a3c">${T.tsunami}</b>`:'')+`<br><a href="${safeUrl(p.url)}" target="_blank" rel="noopener noreferrer">${T.details}</a>`;
+  d.querySelector('.pl').textContent=p.place||T.unknown;
   d.querySelector('.ct').textContent=label(f.country);
   return d;
 }
 
 /* ---------- プレート境界（Bird 2003 / PB2002） ---------- */
-const PLATE = {AF:'アフリカ',AN:'南極',SO:'ソマリア',IN:'インド',AU:'オーストラリア',EU:'ユーラシア',NA:'北米',SA:'南米',NZ:'ナスカ',
+const PLATE_JA = {AF:'アフリカ',AN:'南極',SO:'ソマリア',IN:'インド',AU:'オーストラリア',EU:'ユーラシア',NA:'北米',SA:'南米',NZ:'ナスカ',
  PA:'太平洋',AR:'アラビア',SU:'スンダ',TI:'ティモール',KE:'ケルマデック',TO:'トンガ',NI:'ニウアフォオウ',WL:'ウッドラーク',MO:'マオケ',
  SB:'南ビスマルク',SS:'ソロモン海',NB:'北ビスマルク',NH:'ニューヘブリディーズ',CA:'カリブ',CO:'ココス',OK:'オホーツク',JF:'ファンデフカ',
  AP:'アルティプラノ',ND:'北アンデス',ON:'沖縄',PS:'フィリピン海',AM:'アムール',CL:'カロリン',MA:'マリアナ',FT:'フツナ',SC:'スコシア',
  SL:'シェトランド',AS:'エーゲ海',AT:'アナトリア',YA:'揚子',BU:'ビルマ',RI:'リベラ',BH:'バーズヘッド',MS:'モルッカ海',BS:'バンダ海',
  MN:'マヌス',CR:'コンウェイリーフ',BR:'バルモラルリーフ',EA:'イースター',JZ:'ファンフェルナンデス',GP:'ガラパゴス',SW:'サンドウィッチ',PM:'パナマ'};
+const PLATE_EN = {AF:'African',AN:'Antarctic',SO:'Somali',IN:'Indian',AU:'Australian',EU:'Eurasian',NA:'North American',SA:'South American',
+ NZ:'Nazca',PA:'Pacific',AR:'Arabian',SU:'Sunda',TI:'Timor',KE:'Kermadec',TO:'Tonga',NI:"Niuafo'ou",WL:'Woodlark',MO:'Maoke',
+ SB:'South Bismarck',SS:'Solomon Sea',NB:'North Bismarck',NH:'New Hebrides',CA:'Caribbean',CO:'Cocos',OK:'Okhotsk',JF:'Juan de Fuca',
+ AP:'Altiplano',ND:'North Andes',ON:'Okinawa',PS:'Philippine Sea',AM:'Amur',CL:'Caroline',MA:'Mariana',FT:'Futuna',SC:'Scotia',
+ SL:'Shetland',AS:'Aegean Sea',AT:'Anatolia',YA:'Yangtze',BU:'Burma',RI:'Rivera',BH:'Birds Head',MS:'Molucca Sea',BS:'Banda Sea',
+ MN:'Manus',CR:'Conway Reef',BR:'Balmoral Reef',EA:'Easter',JZ:'Juan Fernandez',GP:'Galapagos',SW:'Sandwich',PM:'Panama'};
+const PLATE = LANG==='en' ? PLATE_EN : PLATE_JA;
+const plateName = c => T.plate(PLATE[c]||c);
+const plateTip = (a,b) => esc(plateName(a))+T.plateSep+esc(plateName(b));
 // 主要プレートの名前ラベルの位置 [緯度, 経度]（日付変更線をまたいでも表示されるよう ±360° にも配置）
 const PLATE_LABELS = [['PA',5,-150],['NA',50,-100],['SA',-15,-50],['EU',55,60],['AF',5,20],['IN',-5,75],['AU',-28,125],
  ['AN',-72,0],['NZ',-20,-90],['PS',20,135],['OK',52,150],['AM',42,120],['AR',22,45],['CO',8,-95],['CA',15,-75],['SO',-15,50],['SC',-58,-45]];
@@ -160,13 +207,13 @@ fetch('https://cdn.jsdelivr.net/gh/fraxen/tectonicplates@339b0c56563c118307b1f45
         style:{color:plateCss,weight:1.2,opacity:.4},
         onEachFeature:(f,l)=>{
           const a=f.properties.PlateA,b=f.properties.PlateB;
-          l.bindTooltip(`${esc(PLATE[a]||a)}プレート ／ ${esc(PLATE[b]||b)}プレート`,{sticky:true,className:'plate-tip'});
+          l.bindTooltip(plateTip(a,b),{sticky:true,className:'plate-tip'});
           l.on('mouseover',()=>l.setStyle({weight:2.5,opacity:.9})).on('mouseout',()=>l.setStyle({weight:1.2,opacity:.4}));
         }}).addTo(plateLayer);
       PLATE_LABELS.forEach(([c,lat,lon])=>L.marker([lat,lon+shift],{pane:'plates',interactive:false,
-        icon:L.divIcon({className:'',html:`<div class="plate-label">${PLATE[c]}プレート</div>`,iconSize:[0,0]})}).addTo(plateLayer));
+        icon:L.divIcon({className:'',html:`<div class="plate-label">${esc(plateName(c))}</div>`,iconSize:[0,0]})}).addTo(plateLayer));
     }
-    map.attributionControl.addAttribution('プレート境界: Bird (2003) PB2002');
+    map.attributionControl.addAttribution(T.attrPlate);
   }).catch(()=>{});
 
 /* ---------- 3D地球（Globe.gl） ---------- */
@@ -182,19 +229,19 @@ const loadScript = (src,integrity) => new Promise((ok,ng)=>{const s=document.cre
 
 // プレート名ラベル（日本語を出すため HTML 要素で描く）
 const globeLabels = PLATE_LABELS.map(([c,lat,lng])=>{
-  const el=document.createElement('div'); el.className='globe-label'; el.textContent=PLATE[c]+'プレート';
+  const el=document.createElement('div'); el.className='globe-label'; el.textContent=plateName(c);
   return {lat,lng,el};
 });
 // 北極点・南極点の目印
-const poleLabels = [[90,'北極点','N 90°'],[-90,'南極点','S 90°']].map(([lat,name,deg])=>{
+const poleLabels = [[90,T.north,'N 90°'],[-90,T.south,'S 90°']].map(([lat,name,deg])=>{
   const el=document.createElement('div'); el.className='pole-label';
   el.innerHTML='<span class="dot"></span><b></b><small></small>';
   el.querySelector('b').textContent=name; el.querySelector('small').textContent=deg;
   return {lat,lng:0,el,alt:.36};
 });
 // 自転軸（極点から宇宙へのびる線）
-const axisPaths = [[90,'北極点'],[-90,'南極点']].map(([lat,name])=>({
-  pts:[[0,lat,0],[0,lat,.12],[0,lat,.24],[0,lat,.34]], color:'rgba(255,255,255,.8)', tip:`${name}（自転軸）`}));
+const axisPaths = [[90,T.north],[-90,T.south]].map(([lat,name])=>({
+  pts:[[0,lat,0],[0,lat,.12],[0,lat,.24],[0,lat,.34]], color:'rgba(255,255,255,.8)', tip:esc(T.axis(name))}));
 
 // 地球の裏側に回ったラベルを隠す
 function updateLabelVisibility(){
@@ -284,7 +331,7 @@ function updateGlobe(fs){
     // 平たい円：半径は2D地図と同じ考え方（M1ごとに約1.6倍）。小さい地震ほど少し上に重ねて、大きい円に隠れないようにする
     const fresh = now-f.properties.time<3600_000;
     return {lat,lng,f,c:color(m),fill:`rgba(${hexRgb(color(m))},${fresh?1:.85})`,alt:.002+(10-m)*.0005,r:Math.max(.35,.12*Math.pow(1.6,m)),
-      tip:`<b>M${m.toFixed(1)}</b> ${esc(f.properties.place||'場所不明')}<br>${fmt(f.properties.time)}`};
+      tip:`<b>M${m.toFixed(1)}</b> ${esc(f.properties.place||T.unknown)}<br>${fmt(f.properties.time)}`};
   });
   globe.pointsData(pts);
   // 波紋：すべての地震に付ける（新しい順に最大300件）。1時間以内の地震は濃く・速く繰り返す
@@ -296,7 +343,7 @@ function updateGlobe(fs){
 function updateGlobePlates(){
   if(!globe) return;
   globe.pathsData(axisPaths.concat(platesOn && plateGeo ? plateGeo.features.map(f=>({pts:f.geometry.coordinates,
-    tip:`${esc(PLATE[f.properties.PlateA]||f.properties.PlateA)}プレート ／ ${esc(PLATE[f.properties.PlateB]||f.properties.PlateB)}プレート`})) : []));
+    tip:plateTip(f.properties.PlateA,f.properties.PlateB)})) : []));
   globe.htmlElementsData(poleLabels.concat(platesOn ? globeLabels : []));
 }
 // 地震の集まりの中心へ地球を向ける
@@ -315,12 +362,12 @@ function focusQuake(f){
   setSpin(false);
   globe.pointOfView({lat,lng,altitude:1},1200);
   const card=$('card'); card.innerHTML='';
-  const x=document.createElement('button'); x.className='x'; x.textContent='✕'; x.setAttribute('aria-label','閉じる'); x.onclick=()=>card.hidden=true;
+  const x=document.createElement('button'); x.className='x'; x.textContent='✕'; x.setAttribute('aria-label',T.close); x.onclick=()=>card.hidden=true;
   card.append(quakeInfo(f),x); card.hidden=false;
 }
 function setSpin(on){
   if(globe) globe.controls().autoRotate=on;
-  $('spin').textContent='自転 '+(on?'ON':'OFF'); $('spin').setAttribute('aria-pressed',on);
+  $('spin').textContent=T.spin+' '+(on?'ON':'OFF'); $('spin').setAttribute('aria-pressed',on);
 }
 
 async function setView(v){
@@ -331,13 +378,13 @@ async function setView(v){
   $('card').hidden = true;
   if(v==='3d'){
     $('map').hidden=true; $('globe').hidden=false;
-    const prev=$('status').textContent; $('status').textContent='3D地球を読み込み中…';
+    const prev=$('status').textContent; $('status').textContent=T.loading3d;
     try{
       await ensureGlobe();
       globe.width($('globe').clientWidth).height($('globe').clientHeight).resumeAnimation();
       $('status').textContent=prev;
     }catch{
-      $('status').textContent='3D表示を読み込めませんでした。ネット接続を確認してください。';
+      $('status').textContent=T.fail3d;
       setView('2d');
     }
   }else{
@@ -356,7 +403,7 @@ function beep(){try{const a=new AudioContext(),o=a.createOscillator(),g=a.create
   o.connect(g).connect(a.destination);o.start();o.stop(a.currentTime+.4)}catch{}}
 
 async function load(){
-  $('status').textContent='更新中…';
+  $('status').textContent=T.updating;
   try{
     const r = await fetch(`https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/${$('feed').value}.geojson`);
     if(!r.ok) throw new Error(r.status);
@@ -366,13 +413,13 @@ async function load(){
     let fresh=0;
     all.forEach(f=>{ if(!first && !seen.has(f.id)) fresh++; seen.add(f.id); });
     if(fresh && soundOn) beep();
-    if(fresh && document.hidden) document.title=`(${fresh}) 世界地震モニター`;
+    if(fresh && document.hidden) document.title=`(${fresh}) ${BASE_TITLE}`;
     first=false;
     render(false);
     renderOptions();
-    $('status').textContent=`最終更新 ${fmt(Date.now())}・60秒ごとに自動更新`;
+    $('status').textContent=T.updated(fmt(Date.now()));
   }catch(e){
-    $('status').textContent='データを取得できませんでした。ネット接続を確認して「更新」を押してください。';
+    $('status').textContent=T.failData;
   }
 }
 // 国境データの読み込みが後から終わったら、国の判定をやり直す
@@ -382,7 +429,7 @@ function matches(f){
   if(selected) return f.country===selected;
   if(!query) return true;
   const q=query.toLowerCase();
-  return [f.country, JA[f.country]||'', f.properties.place||''].some(s=>s.toLowerCase().includes(q));
+  return [f.country, JA[f.country]||'', label(f.country), f.properties.place||''].some(s=>s.toLowerCase().includes(q));
 }
 
 function render(fit){
@@ -400,8 +447,8 @@ function render(fit){
 
     const li=document.createElement('li'); li.tabIndex=0;
     li.innerHTML=`<div class="mag" style="background:${color(m)}">${m.toFixed(1)}</div>
-      <div><div class="place"></div><div class="country"></div><div class="time">${fmt(p.time)}・${ago(p.time)}・深さ${depth.toFixed(0)}km</div>${p.tsunami?'<div class="tsu">津波情報あり</div>':''}</div>`;
-    li.querySelector('.place').textContent=p.place||'場所不明';
+      <div><div class="place"></div><div class="country"></div><div class="time">${fmt(p.time)}${T.sep}${ago(p.time)}${T.sep}${T.depth} ${depth.toFixed(0)} km</div>${p.tsunami?`<div class="tsu">${T.tsunami}</div>`:''}</div>`;
+    li.querySelector('.place').textContent=p.place||T.unknown;
     li.querySelector('.country').textContent=label(f.country);
     const go=()=>{
       if(view==='3d' && globe) focusQuake(f);
@@ -414,10 +461,10 @@ function render(fit){
     li.onclick=go; li.onkeydown=e=>{if(e.key==='Enter')go()};
     list.appendChild(li);
   });
-  if(!fs.length){const li=document.createElement('li');li.className='none';li.textContent='該当する地震はありません。期間を広げるか、絞り込みを解除してください。';list.appendChild(li);}
+  if(!fs.length){const li=document.createElement('li');li.className='none';li.textContent=T.none;list.appendChild(li);}
   $('sCount').textContent=fs.length;
   $('sMax').textContent=fs.length?Math.max(...fs.map(f=>f.properties.mag??0)).toFixed(1):'–';
-  $('sJp').textContent=fs.filter(f=>nearJapan(f.geometry.coordinates)).length;
+  $('sJp').textContent = LANG==='en' ? fs.filter(f=>(f.properties.mag??0)>=5).length : fs.filter(f=>nearJapan(f.geometry.coordinates)).length;
   updateGlobe(fs);
   if(fit && pts.length){
     if(view==='3d') globeFit(fs);
@@ -432,7 +479,7 @@ let active=-1, shown=[];
 
 function countsByCountry(){
   const c={}; all.forEach(f=>c[f.country]=(c[f.country]||0)+1);
-  return Object.entries(c).sort((a,b)=>b[1]-a[1] || label(a[0]).localeCompare(label(b[0]),'ja'));
+  return Object.entries(c).sort((a,b)=>b[1]-a[1] || label(a[0]).localeCompare(label(b[0]),LANG));
 }
 function renderOptions(){
   if(opts.hidden) return;
@@ -440,19 +487,19 @@ function renderOptions(){
   const rows=countsByCountry();
   shown = [[null,all.length], ...rows].filter(([en])=>{
     if(!q || (selected && input.value===label(selected))) return true;
-    return en===null ? false : (en.toLowerCase().includes(q) || (JA[en]||'').toLowerCase().includes(q));
+    return en===null ? false : [en, JA[en]||'', label(en)].some(s=>s.toLowerCase().includes(q));
   });
   opts.innerHTML='';
   if(!shown.length){
     const li=document.createElement('li');li.className='empty';
-    li.textContent=`一致する国はありません。Enterで「${input.value}」を含む地名を検索します`;opts.appendChild(li);
+    li.textContent=T.noCountry(input.value);opts.appendChild(li);
   }
   shown.forEach(([en,n],i)=>{
     const li=document.createElement('li'); li.role='option'; li.id='opt'+i;
     li.setAttribute('aria-selected', i===active);
     li.innerHTML='<span class="t"></span><span class="n"></span>';
-    li.querySelector('.t').textContent= en===null ? 'すべての国・地域' : label(en);
-    li.querySelector('.n').textContent=n+'件';
+    li.querySelector('.t').textContent= en===null ? T.all : label(en);
+    li.querySelector('.n').textContent=T.count(n);
     li.onmousedown=e=>{e.preventDefault(); choose(en)};
     opts.appendChild(li);
   });
@@ -497,7 +544,7 @@ $('plates').onclick=e=>{
   platesOn=!platesOn;
   platesOn?plateLayer.addTo(map):map.removeLayer(plateLayer);
   updateGlobePlates();
-  e.target.textContent='プレート '+(platesOn?'ON':'OFF'); e.target.setAttribute('aria-pressed',platesOn);
+  e.target.textContent=T.plates+' '+(platesOn?'ON':'OFF'); e.target.setAttribute('aria-pressed',platesOn);
 };
 $('v2d').onclick=()=>setView('2d');
 $('v3d').onclick=()=>setView('3d');
@@ -509,6 +556,6 @@ $('tex').onclick=e=>{
 };
 try{ if(localStorage.getItem('quake-view')==='3d') setView('3d'); }catch{}
 $('feed').onchange=()=>{seen=new Set();first=true;load()};
-$('sound').onclick=e=>{soundOn=!soundOn;e.target.textContent='通知音 '+(soundOn?'ON':'OFF');e.target.setAttribute('aria-pressed',soundOn);if(soundOn)beep()};
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)document.title='世界地震モニター'});
+$('sound').onclick=e=>{soundOn=!soundOn;e.target.textContent=T.sound+' '+(soundOn?'ON':'OFF');e.target.setAttribute('aria-pressed',soundOn);if(soundOn)beep()};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)document.title=BASE_TITLE});
 load(); setInterval(load,REFRESH);
