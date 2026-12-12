@@ -5,7 +5,7 @@ const OTHER = '海域・その他';   // 「どの国にも当てはまらない
 const LANG = (document.documentElement.lang||'ja').toLowerCase().startsWith('en') ? 'en' : 'ja';
 const BASE_TITLE = document.title;
 const T = {
-  ja:{ other:'海域・その他', unknown:'場所不明', depth:'深さ', tsunami:'津波情報あり', details:'USGS 詳細',
+  ja:{ other:'海域・その他', unknown:'場所不明', depth:'深さ', tsunami:'USGS津波フラグ', tsunamiNote:'津波の発生を示すものではありません', more:'詳しく', details:'USGS 詳細',
        ago:(n,u)=>n+({m:'分前',h:'時間前',d:'日前'})[u], plate:n=>n+'プレート', plateSep:' ／ ',
        attrData:'データ: USGS / 国境: Natural Earth', attrPlate:'プレート境界: Bird (2003) PB2002',
        north:'北極点', south:'南極点', axis:n=>n+'（自転軸）', close:'閉じる', spin:'自転', plates:'プレート', sound:'通知音',
@@ -15,7 +15,7 @@ const T = {
        none:'該当する地震はありません。期間を広げるか、絞り込みを解除してください。',
        noCountry:q=>`一致する国はありません。Enterで「${q}」を含む地名を検索します`, all:'すべての国・地域', count:n=>n+'件',
        sep:'・', paren:t=>`（${t}）` },
-  en:{ other:'Ocean / other', unknown:'Unknown location', depth:'Depth', tsunami:'Tsunami flag (USGS)', details:'USGS event page',
+  en:{ other:'Ocean / other', unknown:'Unknown location', depth:'Depth', tsunami:'USGS tsunami flag', tsunamiNote:'does not mean a tsunami occurred', more:'Learn more', details:'USGS event page',
        ago:(n,u)=>n+({m:' min',h:' h',d:' d'})[u]+' ago', plate:n=>n+' Plate', plateSep:' / ',
        attrData:'Data: USGS / Borders: Natural Earth', attrPlate:'Plate boundaries: Bird (2003) PB2002',
        north:'North Pole', south:'South Pole', axis:n=>n+' (rotation axis)', close:'Close', spin:'Rotate', plates:'Plates', sound:'Sound',
@@ -170,7 +170,8 @@ function quakeInfo(f){
   const p=f.properties,[, ,depth]=f.geometry.coordinates,m=p.mag??0;
   const d=document.createElement('div');
   d.innerHTML=`<b>M${m.toFixed(1)}</b> <span class="pl"></span><br><span class="ct"></span><br>${fmt(p.time)}${T.paren(ago(p.time))}<br>${T.depth} ${depth.toFixed(1)} km`+
-    (p.tsunami?`<br><b style="color:#f08a3c">${T.tsunami}</b>`:'')+`<br><a href="${safeUrl(p.url)}" target="_blank" rel="noopener noreferrer">${T.details}</a>`;
+    // USGSの津波フラグは「津波の可能性がある海域の大きな地震」の目印で、津波の発生を意味しない。誤解されないよう説明を添える
+    (p.tsunami?`<br><span class="tsu">${T.tsunami}${T.sep}${T.tsunamiNote}${T.paren(`<a href="guide.html#tsunami-flag">${T.more}</a>`)}</span>`:'')+`<br><a href="${safeUrl(p.url)}" target="_blank" rel="noopener noreferrer">${T.details}</a>`;
   d.querySelector('.pl').textContent=p.place||T.unknown;
   d.querySelector('.ct').textContent=label(f.country);
   return d;
@@ -447,7 +448,7 @@ function render(fit){
 
     const li=document.createElement('li'); li.tabIndex=0;
     li.innerHTML=`<div class="mag" style="background:${color(m)}">${m.toFixed(1)}</div>
-      <div><div class="place"></div><div class="country"></div><div class="time">${fmt(p.time)}${T.sep}${ago(p.time)}${T.sep}${T.depth} ${depth.toFixed(0)} km</div>${p.tsunami?`<div class="tsu">${T.tsunami}</div>`:''}</div>`;
+      <div><div class="place"></div><div class="country"></div><div class="time">${fmt(p.time)}${T.sep}${ago(p.time)}${T.sep}${T.depth} ${depth.toFixed(0)} km</div>${p.tsunami?`<div class="tsu">${T.tsunami}${T.sep}${T.tsunamiNote}</div>`:''}</div>`;
     li.querySelector('.place').textContent=p.place||T.unknown;
     li.querySelector('.country').textContent=label(f.country);
     const go=()=>{
