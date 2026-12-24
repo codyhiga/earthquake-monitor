@@ -11,6 +11,11 @@
     <changefreq>monthly</changefreq>
   </url>
   <url>
+    <loc>https://codyhiga.github.io/earthquake-monitor/prepare.html</loc>
+    <lastmod>2026-12-24</lastmod>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
     <loc>https://codyhiga.github.io/earthquake-monitor/en/</loc>
     <lastmod>2026-12-12</lastmod>
     <changefreq>always</changefreq>
@@ -18,6 +23,11 @@
   <url>
     <loc>https://codyhiga.github.io/earthquake-monitor/en/guide.html</loc>
     <lastmod>2026-12-12</lastmod>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://codyhiga.github.io/earthquake-monitor/en/prepare.html</loc>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
   </url>
 </urlset>
